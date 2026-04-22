@@ -15,6 +15,12 @@ const typeIcon = {
   HOSTEL_REJECTED: { icon: 'block', color: 'text-rose-500 bg-rose-50' },
 };
 
+const SOCKET_URL =
+  import.meta.env.VITE_SOCKET_URL ||
+  (import.meta.env.VITE_API_URL
+    ? import.meta.env.VITE_API_URL.replace(/\/api\/auth\/admin\/?$/, '')
+    : 'http://192.168.0.108:5000');
+
 export default function Header({ onMenuClick }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -32,7 +38,7 @@ export default function Header({ onMenuClick }) {
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   useEffect(() => {
-    const socket = io('http://localhost:5000', { transports: ['websocket'] });
+    const socket = io(SOCKET_URL, { transports: ['websocket'] });
     socket.on('connect', () => socket.emit('join_admin'));
     socket.on('new_notification', (notif) => {
       setNotifications((prev) => [{ ...notif, id: Date.now(), read: false }, ...prev].slice(0, 20));

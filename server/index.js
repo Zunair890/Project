@@ -38,19 +38,36 @@ const app = express();
 const httpServer = createServer(app);
 initSocket(httpServer);
 
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+const corsOptions = {
+  origin(origin, callback) {
+    // Allow non-browser clients (mobile apps, Postman) with no Origin header.
+    if (!origin) return callback(null, true);
+
+    // If no allowlist is configured, allow all in development-friendly mode.
+    if (allowedOrigins.length === 0) return callback(null, true);
+
+    if (allowedOrigins.includes(origin)) return callback(null, true);
+
+    return callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
+  optionsSuccessStatus: 204,
+};
+
 // ─── Security Middleware ──────────────────────────────────────────────────────
 
 // Helmet sets secure HTTP headers (X-Frame-Options, HSTS, CSP, etc.)
 app.use(helmet());
 
 // CORS — restrict origins in production via environment variable
-app.use(cors({
-  origin: process.env.ALLOWED_ORIGINS
-    ? process.env.ALLOWED_ORIGINS.split(',')
-    : '*',
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-}));
+app.use(cors(corsOptions));
 
 // ─── Body Parsers ─────────────────────────────────────────────────────────────
 // Must come BEFORE sanitize so req.body is populated when sanitize runs.

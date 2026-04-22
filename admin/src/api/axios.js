@@ -1,7 +1,10 @@
 import axios from 'axios';
 
+const ADMIN_API_BASE =
+  import.meta.env.VITE_API_URL || 'http://192.168.0.108:5000/api/auth/admin';
+
 const API = axios.create({
-  baseURL: 'http://localhost:5000/api/auth/admin',
+  baseURL: ADMIN_API_BASE.replace(/\/$/, ''),
 });
 
 // Attach token to every request

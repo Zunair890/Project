@@ -35,9 +35,9 @@ export const updateOwnerStatus = updateLandlordStatus;
 // We create a second axios instance pointing at the root /api path.
 import axios from 'axios';
 
-const BASE = import.meta.env.VITE_API_URL
-  ? import.meta.env.VITE_API_URL.replace('/admin', '')
-  : 'http://localhost:5000/api';
+const adminApiBase =
+  import.meta.env.VITE_API_URL || 'http://192.168.0.108:5000/api/auth/admin';
+const BASE = adminApiBase.replace(/\/auth\/admin\/?$/, '');
 
 const rootApi = axios.create({ baseURL: BASE });
 
